@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coachella Prep Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080808; --surface:#111; --panel:#161616; --card:#1a1a1a;
+  --border:#242424; --border2:#2e2e2e;
+  --accent:#e8ff47; --accent-dim:rgba(232,255,71,0.12);
+  --blue:#47c8ff; --blue-dim:rgba(71,200,255,0.1);
+  --green:#47ff9c; --green-dim:rgba(71,255,156,0.1);
+  --amber:#ffb347; --amber-dim:rgba(255,179,71,0.1);
+  --red:#ff6b6b; --red-dim:rgba(255,107,107,0.1);
+  --text:#f0f0f0; --text2:#aaa; --text3:#555;
+  --mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+
+.hdr{padding:20px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.hdr-left h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,5vw,48px);letter-spacing:2px;line-height:0.9;}
+.hdr-left h1 em{color:var(--accent);font-style:normal;}
+.hdr-left p{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:5px;}
+.countdown{display:flex;gap:5px;align-items:center;}
+.cd-unit{background:var(--card);border:1px solid var(--border);border-radius:5px;padding:6px 10px;text-align:center;min-width:46px;}
+.cd-num{font-family:var(--mono);font-size:18px;color:var(--accent);display:block;line-height:1;}
+.cd-lbl{font-size:7px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:2px;display:block;}
+.cd-sep{font-family:var(--mono);font-size:16px;color:var(--border2);margin-bottom:6px;}
+
+.overall{padding:12px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;}
+.ov-card{background:var(--card);border:1px solid var(--border);border-radius:5px;padding:12px;}
+.ov-label{font-size:8px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.ov-val{font-family:var(--mono);font-size:18px;color:var(--accent);}
+.ov-sub{font-size:9px;color:var(--text3);margin-top:2px;}
+
+.master-bar-wrap{padding:0 18px 12px;border-bottom:1px solid var(--border);}
+.master-bar-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.master-bar-label span{font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;}
+.master-bar-label strong{font-family:var(--mono);font-size:12px;color:var(--accent);}
+.bar-track{height:6px;background:var(--card);border-radius:3px;overflow:hidden;border:1px solid var(--border);}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.5s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--accent),#b8ff00);}
+.bar-fill.green{background:var(--green);}
+
+.day-strip{padding:10px 18px;display:flex;gap:5px;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none;}
+.day-strip::-webkit-scrollbar{display:none;}
+.day-pill{flex-shrink:0;padding:5px 12px;border-radius:20px;border:1px solid var(--border);cursor:pointer;transition:all 0.15s;font-size:10px;font-weight:500;background:var(--card);color:var(--text2);}
+.day-pill:hover{border-color:var(--text3);color:var(--text);}
+.day-pill.active{background:var(--accent);color:#000;border-color:var(--accent);}
+.day-pill.done{border-color:var(--green);color:var(--green);}
+.day-pill.rest-pill{color:var(--text3);}
+
+.main{padding:14px 18px 80px;}
+.day-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.day-hdr-date{font-family:var(--mono);font-size:10px;color:var(--text3);}
+.day-hdr-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;flex:1;}
+.day-badge{font-size:8px;font-weight:500;padding:2px 8px;border-radius:20px;}
+.db-legs{background:var(--green-dim);color:var(--green);}
+.db-push{background:rgba(255,107,107,0.15);color:#ff9a9a;}
+.db-pull{background:var(--blue-dim);color:var(--blue);}
+.db-pump{background:var(--accent-dim);color:var(--accent);}
+.db-rest{background:var(--panel);color:var(--text3);border:1px solid var(--border);}
+.db-taper{background:var(--accent-dim);color:var(--accent);}
+
+.day-progress{margin-bottom:14px;}
+.day-progress .bar-track{height:4px;}
+.day-pct{font-family:var(--mono);font-size:12px;color:var(--accent);}
+
+.section-hdr{font-size:8px;font-weight:500;color:var(--text3);letter-spacing:2.5px;text-transform:uppercase;padding:10px 0 7px;border-top:1px solid var(--border);margin-top:2px;}
+.section-hdr:first-child{border-top:none;margin-top:0;}
+
+/* EXERCISE */
+.ex-item{padding:10px 0;border-bottom:1px solid rgba(36,36,36,0.8);}
+.ex-item:last-child{border-bottom:none;}
+.ex-top{display:flex;align-items:flex-start;gap:10px;}
+.ex-check{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;margin-top:2px;}
+.ex-check.auto-checked{background:var(--accent);border-color:var(--accent);}
+.ex-check.auto-checked::after{content:'✓';color:#000;font-size:11px;font-weight:700;}
+.ex-info{flex:1;min-width:0;}
+.ex-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3;}
+.ex-name.done-txt{color:var(--text3);text-decoration:line-through;}
+.ex-note{font-size:10px;color:var(--text3);margin-top:2px;line-height:1.4;}
+.ex-rest-btn{font-size:9px;padding:4px 8px;border-radius:3px;border:1px solid var(--border2);background:var(--panel);color:var(--text3);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all 0.15s;font-family:'DM Sans',sans-serif;margin-top:1px;}
+.ex-rest-btn:hover{border-color:var(--blue);color:var(--blue);}
+
+/* SET CHIPS */
+.ex-sets-wrap{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.set-chip{
+  font-family:var(--mono);
+  padding:7px 10px;border-radius:5px;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text2);cursor:pointer;transition:all 0.12s;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  min-width:68px;
+}
+.set-chip:hover{border-color:var(--text3);background:var(--card);}
+.set-chip.set-done{background:var(--accent-dim);border-color:var(--accent);}
+.sc-label{font-size:7px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;}
+.set-chip.set-done .sc-label{color:rgba(232,255,71,0.45);}
+.sc-reps{font-size:12px;font-weight:500;color:var(--text);}
+.set-chip.set-done .sc-reps{color:var(--accent);}
+.sc-weight{font-size:9px;color:var(--text3);margin-top:1px;}
+.set-chip.set-done .sc-weight{color:rgba(232,255,71,0.45);}
+.sc-tick{font-size:10px;color:var(--accent);margin-top:1px;}
+
+/* TIMER OVERLAY */
+.timer-overlay{
+  position:fixed;inset:0;background:rgba(4,4,4,0.94);
+  display:none;align-items:center;justify-content:center;
+  z-index:1000;flex-direction:column;
+  backdrop-filter:blur(6px);
+}
+.timer-overlay.show{display:flex;animation:fadeIn 0.2s ease;}
+.timer-ring-wrap{position:relative;width:190px;height:190px;margin-bottom:16px;}
+.timer-ring-wrap svg{transform:rotate(-90deg);}
+.timer-circle-bg{fill:none;stroke:#1e1e1e;stroke-width:7;}
+.timer-circle{fill:none;stroke:var(--blue);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 0.1s linear;}
+.timer-overlay.urgent .timer-circle{stroke:var(--amber);}
+.timer-overlay.done .timer-circle{stroke:var(--green);}
+.timer-num-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.timer-big{font-family:var(--mono);font-size:48px;color:var(--text);line-height:1;}
+.timer-overlay.done .timer-big{color:var(--green);}
+.timer-sub{font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.timer-ex-label{font-size:11px;color:var(--text3);margin-bottom:4px;text-align:center;padding:0 20px;}
+.timer-rest-label{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text2);margin-bottom:2px;}
+.timer-actions{display:flex;gap:8px;margin-top:20px;}
+.t-btn{padding:10px 22px;border-radius:5px;border:1px solid var(--border2);background:var(--card);color:var(--text2);cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.t-btn:hover{border-color:var(--text3);color:var(--text);}
+.t-btn.t-skip{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.blink{animation:pulse 0.7s ease infinite;}
+
+/* REST/TAPER */
+.rest-day-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center;}
+.rest-day-card h2{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--text3);letter-spacing:1px;margin-bottom:6px;}
+.rest-day-card p{font-size:12px;color:var(--text3);line-height:1.7;max-width:360px;margin:0 auto 12px;}
+.rest-check-wrap{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+.rest-check-item{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all 0.15s;font-size:11px;color:var(--text2);background:var(--panel);}
+.rest-check-item.checked{border-color:var(--green);color:var(--green);background:var(--green-dim);}
+.rc-box{width:13px;height:13px;border-radius:3px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rest-check-item.checked .rc-box::after{content:'✓';font-size:8px;font-weight:700;}
+
+.complete-banner{background:linear-gradient(135deg,rgba(232,255,71,0.07),rgba(71,255,156,0.04));border:1px solid var(--accent);border-radius:7px;padding:18px;text-align:center;display:none;margin-top:14px;}
+.complete-banner.show{display:block;animation:fadeIn 0.4s ease;}
+.complete-banner h3{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);letter-spacing:1px;}
+.complete-banner p{font-size:11px;color:var(--text2);margin-top:3px;}
+
+.day-nav{display:flex;gap:6px;margin-top:16px;}
+.nav-btn{flex:1;padding:9px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text2);font-size:11px;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.nav-btn:hover{border-color:var(--text3);color:var(--text);}
+.nav-btn:disabled{opacity:0.25;cursor:not-allowed;}
+.reset-btn{font-size:9px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 8px;display:block;margin:8px auto 0;}
+.reset-btn:hover{color:var(--red);}
+
+@keyframes fadeIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<!-- TIMER -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-rest-label" id="timerRestLabel">REST</div>
+  <div class="timer-ex-label" id="timerExLabel"></div>
+  <div class="timer-ring-wrap">
+    <svg width="190" height="190" viewBox="0 0 190 190">
+      <circle class="timer-circle-bg" cx="95" cy="95" r="84"/>
+      <circle class="timer-circle" id="timerCircle" cx="95" cy="95" r="84"
+        stroke-dasharray="528" stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-num-wrap">
+      <div class="timer-big" id="timerBig">0:00</div>
+      <div class="timer-sub" id="timerSub">REST</div>
+    </div>
+  </div>
+  <div class="timer-actions">
+    <button class="t-btn" id="timerPauseBtn" onclick="timerPause()">⏸ Pause</button>
+    <button class="t-btn t-skip" onclick="timerSkip()">Skip →</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>COACHELLA<br><em>PREP</em></h1>
+    <p>Mar 30 → Apr 7 · Peak Apr 9–13</p>
+  </div>
+  <div class="countdown" id="countdown">
+    <div class="cd-unit"><span class="cd-num" id="cdD">--</span><span class="cd-lbl">Days</span></div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit"><span class="cd-num" id="cdH">--</span><span class="cd-lbl">Hrs</span></div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit"><span class="cd-num" id="cdM">--</span><span class="cd-lbl">Min</span></div>
+    <div class="cd-sep">:</div>
+    <div class="cd-unit"><span class="cd-num" id="cdS">--</span><span class="cd-lbl">Sec</span></div>
+  </div>
+</div>
+
+<div class="overall">
+  <div class="ov-card"><div class="ov-label">Overall Prep</div><div class="ov-val" id="ovPct">0%</div><div class="ov-sub" id="ovSub">0 of 9 days</div></div>
+  <div class="ov-card"><div class="ov-label">Sessions Done</div><div class="ov-val" id="ovSess">0/4</div><div class="ov-sub">Lift sessions</div></div>
+  <div class="ov-card"><div class="ov-label">Today</div><div class="ov-val" id="ovTodayPct">0%</div><div class="ov-sub" id="ovTodayName">—</div></div>
+  <div class="ov-card"><div class="ov-label">Streak</div><div class="ov-val" id="ovStreak">0</div><div class="ov-sub">Days logged</div></div>
+</div>
+
+<div class="master-bar-wrap">
+  <div class="master-bar-label"><span>Coachella Prep Completion</span><strong id="masterPctLabel">0%</strong></div>
+  <div class="bar-track"><div class="bar-fill" id="masterBar" style="width:0%"></div></div>
+</div>
+
+<div class="day-strip" id="dayStrip"></div>
+<div class="main" id="mainContent"></div>
+
+<script>
+const COACHELLA_START = new Date('2026-04-11T10:00:00-07:00');
+
+// REST SECONDS by type
+const REST_SECS = {compound:120, accessory:75, isolation:45, warmup:0};
+const REST_LABEL = {compound:'2:00 REST · BIG LIFT', accessory:'1:15 REST · ACCESSORY', isolation:'0:45 REST · ISOLATION', warmup:''};
+
+const DAYS = [
+  {
+    id:'mon-mar30',label:'Mon 3/30',date:'Mon, Mar 30',title:'Legs + Glutes',type:'lift',badge:'legs',
+    sections:[
+      {name:'Warm-Up',exercises:[
+        {id:'wu1',name:'Leg swings + hip circles',note:'Full range both directions',restType:'warmup',
+          sets:[{l:'Set 1',r:'10 each',w:'BW'},{l:'Set 2',r:'10 each',w:'BW'}]},
+        {id:'wu2',name:'Bodyweight squat',note:'Full depth, slow — wake up the glutes',restType:'warmup',
+          sets:[{l:'Set 1',r:'15',w:'BW'},{l:'Set 2',r:'15',w:'BW'}]},
+      ]},
+      {name:'Glutes — Aesthetic Priority',exercises:[
+        {id:'e1',name:'Hip Thrust (barbell)',note:'First time adding — squeeze hard at top for 1s',restType:'compound',
+          sets:[{l:'Set 1',r:'12',w:'45 lb'},{l:'Set 2',r:'12',w:'45 lb'},{l:'Set 3',r:'12',w:'45 lb'},{l:'Set 4',r:'12',w:'45 lb'}]},
+        {id:'e2',name:'Bulgarian Split Squat',note:'Back foot elevated — harder and better than lunges',restType:'compound',
+          sets:[{l:'Set 1',r:'8/leg',w:'BW'},{l:'Set 2',r:'8/leg',w:'BW'},{l:'Set 3',r:'8/leg',w:'BW'}]},
+        {id:'e3',name:'Romanian Deadlift',note:'Slow descent — feel the hamstring stretch',restType:'compound',
+          sets:[{l:'Set 1',r:'10',w:'40 lb'},{l:'Set 2',r:'10',w:'40 lb'},{l:'Set 3',r:'10',w:'40 lb'}]},
+      ]},
+      {name:'Legs',exercises:[
+        {id:'e4',name:'Barbell Squat',note:'Progressive from 65 lb last session',restType:'compound',
+          sets:[{l:'Set 1',r:'6',w:'75 lb'},{l:'Set 2',r:'6',w:'75 lb'},{l:'Set 3',r:'6',w:'75 lb'},{l:'Set 4',r:'6',w:'75 lb'}]},
+        {id:'e5',name:'Leg Press',note:'Quad volume finisher',restType:'accessory',
+          sets:[{l:'Set 1',r:'12',w:'Feel out'},{l:'Set 2',r:'12',w:'Match S1'},{l:'Set 3',r:'12',w:'Match S1'}]},
+      ]},
+      {name:'Core Finisher',exercises:[
+        {id:'e6',name:'Ab Wheel',note:'Full extension — control the return',restType:'isolation',
+          sets:[{l:'Set 1',r:'10',w:'BW'},{l:'Set 2',r:'10',w:'BW'},{l:'Set 3',r:'10',w:'BW'}]},
+        {id:'e7',name:'Plank',note:'Squeeze everything — breathe through it',restType:'isolation',
+          sets:[{l:'Set 1',r:'60s',w:'BW'},{l:'Set 2',r:'60s',w:'BW'},{l:'Set 3',r:'60s',w:'BW'}]},
+      ]},
+    ]
+  },
+  {id:'tue-mar31',label:'Tue 3/31',date:'Tue, Mar 31',title:'Active Recovery',type:'rest',
+    restItems:['3L+ water today','20–30 min easy walk','Foam roll / stretch','Sodium cut — no processed food','All supplements as normal','Bed by 8pm']},
+  {
+    id:'wed-apr2',label:'Wed 4/2',date:'Wed, Apr 2',title:'Push — Chest + Shoulders',type:'lift',badge:'push',
+    sections:[
+      {name:'Warm-Up',exercises:[
+        {id:'wu3',name:'Walk-outs + shoulder rotations',note:'',restType:'warmup',
+          sets:[{l:'Set 1',r:'10',w:'BW'},{l:'Set 2',r:'10',w:'BW'}]},
+        {id:'wu4',name:'Plank shoulder taps',note:'',restType:'warmup',
+          sets:[{l:'Set 1',r:'30s',w:'BW'},{l:'Set 2',r:'30s',w:'BW'}]},
+      ]},
+      {name:'Chest — Aesthetic Priority',exercises:[
+        {id:'e8',name:'Bench Press (Barbell)',note:'Build on 165 lb × 5 — push for 175',restType:'compound',
+          sets:[{l:'Set 1',r:'5',w:'175 lb'},{l:'Set 2',r:'5',w:'175 lb'},{l:'Set 3',r:'5',w:'175 lb'},{l:'Set 4',r:'5',w:'175 lb'}]},
+        {id:'e9',name:'Incline DB Bench Press',note:'Upper chest — 3s down, squeeze at top',restType:'compound',
+          sets:[{l:'Set 1',r:'10',w:'57.5 lb'},{l:'Set 2',r:'10',w:'57.5 lb'},{l:'Set 3',r:'10',w:'57.5 lb'},{l:'Set 4',r:'10',w:'57.5 lb'}]},
+        {id:'e10',name:'Cable Fly (low to high)',note:'Upper chest sweep — slow and controlled',restType:'accessory',
+          sets:[{l:'Set 1',r:'15',w:'20 lb'},{l:'Set 2',r:'15',w:'20 lb'},{l:'Set 3',r:'15',w:'20 lb'}]},
+        {id:'e11',name:'Push-ups to failure',note:'Drop set after fly — go straight from fly',restType:'warmup',
+          sets:[{l:'Set 1',r:'Max',w:'BW'},{l:'Set 2',r:'Max',w:'BW'}]},
+      ]},
+      {name:'Shoulders',exercises:[
+        {id:'e12',name:'DB Overhead Press',note:'Standing — full range overhead',restType:'compound',
+          sets:[{l:'Set 1',r:'10',w:'32.5 lb'},{l:'Set 2',r:'10',w:'32.5 lb'},{l:'Set 3',r:'10',w:'32.5 lb'},{l:'Set 4',r:'10',w:'32.5 lb'}]},
+        {id:'e13',name:'Cable Lateral Raise',note:'Slow — no swinging. Shoulder width.',restType:'isolation',
+          sets:[{l:'Set 1',r:'15',w:'15 lb'},{l:'Set 2',r:'15',w:'15 lb'},{l:'Set 3',r:'15',w:'15 lb'},{l:'Set 4',r:'15',w:'15 lb'}]},
+        {id:'e14',name:'Face Pull (cable)',note:'Rear delt — makes shoulders look 3D',restType:'isolation',
+          sets:[{l:'Set 1',r:'15',w:'27.5 lb'},{l:'Set 2',r:'15',w:'27.5 lb'},{l:'Set 3',r:'15',w:'27.5 lb'}]},
+      ]},
+      {name:'Triceps + Core',exercises:[
+        {id:'e15',name:'Rope Tricep Extension',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'12',w:'27.5 lb'},{l:'Set 2',r:'12',w:'27.5 lb'},{l:'Set 3',r:'12',w:'27.5 lb'}]},
+        {id:'e16',name:'Hanging Leg Raise',note:'Control the descent — no swinging',restType:'isolation',
+          sets:[{l:'Set 1',r:'10',w:'BW'},{l:'Set 2',r:'10',w:'BW'},{l:'Set 3',r:'10',w:'BW'},{l:'Set 4',r:'10',w:'BW'}]},
+        {id:'e17',name:'Plank',note:'Build to 75s',restType:'isolation',
+          sets:[{l:'Set 1',r:'75s',w:'BW'},{l:'Set 2',r:'75s',w:'BW'},{l:'Set 3',r:'75s',w:'BW'}]},
+      ]},
+    ]
+  },
+  {id:'thu-apr3',label:'Thu 4/3',date:'Thu, Apr 3',title:'Active Recovery',type:'rest',
+    restItems:['3.5L water today','Walk only — no sprints','Foam roll legs + back','Sodium cut continues','All supplements as normal','Bed by 8pm — deep sleep tonight']},
+  {
+    id:'fri-apr4',label:'Fri 4/4',date:'Fri, Apr 4',title:'Pull — Back + Biceps',type:'lift',badge:'pull',
+    sections:[
+      {name:'Warm-Up',exercises:[
+        {id:'wu5',name:'Arm circles + shoulder rotations',note:'',restType:'warmup',
+          sets:[{l:'Set 1',r:'10 each',w:'BW'},{l:'Set 2',r:'10 each',w:'BW'}]},
+        {id:'wu6',name:'Dead hang — just hang',note:'Decompress spine, wake lats',restType:'warmup',
+          sets:[{l:'Set 1',r:'20s',w:'BW'},{l:'Set 2',r:'20s',w:'BW'}]},
+        {id:'wu7',name:'Scapular pull-ups',note:'Shoulder blades down — no elbow bend',restType:'warmup',
+          sets:[{l:'Set 1',r:'8',w:'BW'},{l:'Set 2',r:'8',w:'BW'}]},
+      ]},
+      {name:'Pull-Up Progression',exercises:[
+        {id:'e18',name:'Pull-ups',note:'Push for 5 clean reps first set — you\'re fresh',restType:'compound',
+          sets:[{l:'Set 1',r:'Max',w:'BW'},{l:'Set 2',r:'Max',w:'BW'},{l:'Set 3',r:'Max',w:'BW'},{l:'Set 4',r:'Max',w:'BW'}]},
+        {id:'e19',name:'Negative Pull-ups',note:'Step to top — 5s slow descent to full hang',restType:'compound',
+          sets:[{l:'Set 1',r:'5',w:'BW'},{l:'Set 2',r:'5',w:'BW'},{l:'Set 3',r:'5',w:'BW'}]},
+      ]},
+      {name:'Back',exercises:[
+        {id:'e20',name:'Bent Over Row (Barbell)',note:'Supinated grip — squeeze at top',restType:'compound',
+          sets:[{l:'Set 1',r:'8',w:'35 lb'},{l:'Set 2',r:'8',w:'35 lb'},{l:'Set 3',r:'8',w:'35 lb'},{l:'Set 4',r:'8',w:'35 lb'}]},
+        {id:'e21',name:'Incline Row (Dumbbell)',note:'Chest on bench — full stretch at bottom',restType:'accessory',
+          sets:[{l:'Set 1',r:'10',w:'42.5 lb'},{l:'Set 2',r:'10',w:'42.5 lb'},{l:'Set 3',r:'10',w:'42.5 lb'}]},
+        {id:'e22',name:'Lat Pulldown (Single)',note:'Full stretch top — squeeze at bottom',restType:'accessory',
+          sets:[{l:'Set 1',r:'12',w:'27.5 lb'},{l:'Set 2',r:'12',w:'27.5 lb'},{l:'Set 3',r:'12',w:'27.5 lb'}]},
+        {id:'e23',name:'Reverse Fly (Cable)',note:'Rear delt roundness — 3D look',restType:'isolation',
+          sets:[{l:'Set 1',r:'12',w:'40 lb'},{l:'Set 2',r:'12',w:'40 lb'},{l:'Set 3',r:'12',w:'40 lb'}]},
+      ]},
+      {name:'Biceps',exercises:[
+        {id:'e24',name:'Barbell Bicep Curl',note:'Full range — squeeze at top',restType:'isolation',
+          sets:[{l:'Set 1',r:'10',w:'25 lb'},{l:'Set 2',r:'10',w:'25 lb'},{l:'Set 3',r:'10',w:'25 lb'}]},
+        {id:'e25',name:'Dead Hang (finisher)',note:'Grip strength + decompress spine',restType:'warmup',
+          sets:[{l:'Set 1',r:'40s',w:'BW'},{l:'Set 2',r:'40s',w:'BW'}]},
+      ]},
+    ]
+  },
+  {id:'sat-apr5',label:'Sat 4/5',date:'Sat, Apr 5',title:'Full Rest — Taper Starts',type:'taper',
+    restItems:['Walk only — easy 20 min','Carb load dinner tonight (rice + sweet potato + chicken)','3.5L water all day','Zero sodium','All supplements','Bed by 9pm — most important sleep of prep']},
+  {id:'sun-apr6',label:'Sun 4/6',date:'Sun, Apr 6',title:'Full Rest — Carb Load',type:'taper',
+    restItems:['No training at all','Carb load dinner again tonight','Quick meal prep for the week','3.5L water','Zero sodium','Berberine with every meal','Bed by 9pm']},
+  {
+    id:'mon-apr7',label:'Mon 4/7',date:'Mon, Apr 7',title:'Final Pump Session',type:'lift',badge:'pump',
+    sections:[
+      {name:'Rules Today — Moderate Only',exercises:[
+        {id:'r1',name:'Leave 2–3 reps in tank on every set',note:'Goal: pump and look full — NOT strength. Do not go to failure.',restType:'warmup',sets:[]},
+      ]},
+      {name:'Chest + Shoulders — Pump Focus',exercises:[
+        {id:'e26',name:'Incline DB Bench Press',note:'Leave 2 reps in tank — look full not flat',restType:'compound',
+          sets:[{l:'Set 1',r:'10',w:'52.5 lb'},{l:'Set 2',r:'10',w:'52.5 lb'},{l:'Set 3',r:'10',w:'52.5 lb'}]},
+        {id:'e27',name:'Cable Fly (low to high)',note:'Slow full stretch — best pump exercise you have',restType:'accessory',
+          sets:[{l:'Set 1',r:'15',w:'20 lb'},{l:'Set 2',r:'15',w:'20 lb'},{l:'Set 3',r:'15',w:'20 lb'},{l:'Set 4',r:'15',w:'20 lb'}]},
+        {id:'e28',name:'Cable Lateral Raise',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'15',w:'15 lb'},{l:'Set 2',r:'15',w:'15 lb'},{l:'Set 3',r:'15',w:'15 lb'}]},
+        {id:'e29',name:'Face Pull',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'15',w:'27.5 lb'},{l:'Set 2',r:'15',w:'27.5 lb'},{l:'Set 3',r:'15',w:'27.5 lb'}]},
+      ]},
+      {name:'Arms',exercises:[
+        {id:'e30',name:'Barbell Bicep Curl',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'10',w:'25 lb'},{l:'Set 2',r:'10',w:'25 lb'},{l:'Set 3',r:'10',w:'25 lb'}]},
+        {id:'e31',name:'Rope Tricep Extension',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'12',w:'25 lb'},{l:'Set 2',r:'12',w:'25 lb'},{l:'Set 3',r:'12',w:'25 lb'}]},
+      ]},
+      {name:'Core — Final Hit',exercises:[
+        {id:'e32',name:'Plank',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'75s',w:'BW'},{l:'Set 2',r:'75s',w:'BW'},{l:'Set 3',r:'75s',w:'BW'}]},
+        {id:'e33',name:'Hanging Leg Raise',note:'',restType:'isolation',
+          sets:[{l:'Set 1',r:'10',w:'BW'},{l:'Set 2',r:'10',w:'BW'},{l:'Set 3',r:'10',w:'BW'}]},
+      ]},
+    ]
+  },
+  {id:'tue-apr8',label:'Tue 4/8',date:'Tue, Apr 8',title:'Walk Only — Full Taper',type:'taper',
+    restItems:['Easy 20–30 min walk only','Drink water all day — 3.5L','Cut sodium to absolute minimum','Carb load dinner tonight','All supplements','Bed by 9pm — you peak tomorrow 🎪']},
+];
+
+// ── STORAGE ──────────────────────────────────────────────────
+const SK = 'coachella-prep-v2';
+function load(){try{const r=localStorage.getItem(SK);return r?JSON.parse(r):{}}catch(e){return{}}}
+function save(s){try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+let ST = load();
+let idx = 0;
+
+// ── COUNTDOWN ────────────────────────────────────────────────
+function tickCd(){
+  const diff=COACHELLA_START-new Date();
+  if(diff<=0){document.getElementById('countdown').innerHTML='<div class="cd-unit"><span class="cd-num">🎪</span></div>';return;}
+  const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+  document.getElementById('cdD').textContent=String(d).padStart(2,'0');
+  document.getElementById('cdH').textContent=String(h).padStart(2,'0');
+  document.getElementById('cdM').textContent=String(m).padStart(2,'0');
+  document.getElementById('cdS').textContent=String(s).padStart(2,'0');
+}
+setInterval(tickCd,1000); tickCd();
+
+// ── TIMER ────────────────────────────────────────────────────
+let TR={interval:null,rem:0,total:0,paused:false};
+
+function startTimer(secs, exName, restType){
+  if(!secs) return;
+  clearInterval(TR.interval);
+  TR={interval:null,rem:secs,total:secs,paused:false};
+  const ov=document.getElementById('timerOverlay');
+  ov.className='timer-overlay show';
+  document.getElementById('timerRestLabel').textContent=REST_LABEL[restType]||'REST';
+  document.getElementById('timerExLabel').textContent=exName;
+  document.getElementById('timerSub').textContent='REST';
+  document.getElementById('timerPauseBtn').textContent='⏸ Pause';
+  document.getElementById('timerBig').className='timer-big';
+  drawTimer();
+  TR.interval=setInterval(()=>{
+    if(TR.paused) return;
+    TR.rem-=0.1;
+    if(TR.rem<=0){
+      TR.rem=0; clearInterval(TR.interval);
+      document.getElementById('timerBig').textContent='GO!';
+      document.getElementById('timerBig').className='timer-big blink';
+      document.getElementById('timerSub').textContent='NEXT SET';
+      document.getElementById('timerCircle').style.strokeDashoffset='528';
+      ov.classList.add('done');
+      setTimeout(timerSkip,2000);
+      return;
+    }
+    if(TR.rem<=10) ov.classList.add('urgent');
+    drawTimer();
+  },100);
+}
+
+function drawTimer(){
+  const s=Math.ceil(TR.rem),m=Math.floor(s/60),sec=s%60;
+  document.getElementById('timerBig').textContent=m+':'+(sec<10?'0':'')+sec;
+  const pct=TR.rem/TR.total;
+  document.getElementById('timerCircle').style.strokeDashoffset=String(528*(1-pct));
+}
+
+function timerPause(){
+  TR.paused=!TR.paused;
+  document.getElementById('timerPauseBtn').textContent=TR.paused?'▶ Resume':'⏸ Pause';
+}
+function timerSkip(){
+  clearInterval(TR.interval); TR.interval=null;
+  document.getElementById('timerOverlay').className='timer-overlay';
+  document.getElementById('timerBig').className='timer-big';
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────
+function dayPct(day){
+  const s=ST[day.id]||{};
+  if(day.type==='rest'||day.type==='taper'){
+    const items=day.restItems||[];
+    return items.length?Math.round(items.filter((_,i)=>s['r'+i]).length/items.length*100):100;
+  }
+  let tot=0,don=0;
+  (day.sections||[]).forEach(sec=>sec.exercises.forEach(ex=>{
+    ex.sets.forEach((_,si)=>{tot++;if(s[ex.id+'_'+si])don++;});
+  }));
+  return tot?Math.round(don/tot*100):0;
+}
+
+function overallPct(){
+  const doneItems=DAYS.reduce((a,d)=>a+dayPct(d)/100,0);
+  return{pct:Math.round(doneItems/DAYS.length*100),comp:DAYS.filter(d=>dayPct(d)===100).length};
+}
+
+function exDone(dayId,ex){
+  const s=ST[dayId]||{};
+  return ex.sets.length>0&&ex.sets.every((_,si)=>s[ex.id+'_'+si]);
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+function render(){
+  // overall
+  const {pct,comp}=overallPct();
+  document.getElementById('ovPct').textContent=pct+'%';
+  document.getElementById('ovSub').textContent=comp+' of '+DAYS.length+' days';
+  document.getElementById('ovSess').textContent=DAYS.filter(d=>d.type==='lift'&&dayPct(d)===100).length+'/4';
+  let streak=0; for(let i=0;i<DAYS.length;i++){if(dayPct(DAYS[i])>0)streak++;else break;}
+  document.getElementById('ovStreak').textContent=streak;
+  document.getElementById('masterBar').style.width=pct+'%';
+  document.getElementById('masterPctLabel').textContent=pct+'%';
+  const cur=DAYS[idx];
+  document.getElementById('ovTodayPct').textContent=dayPct(cur)+'%';
+  document.getElementById('ovTodayName').textContent=cur.title;
+
+  // strip
+  const strip=document.getElementById('dayStrip');
+  strip.innerHTML='';
+  DAYS.forEach((day,i)=>{
+    const p=dayPct(day);
+    const b=document.createElement('button');
+    b.className='day-pill'+(i===idx?' active':'')+(p===100&&i!==idx?' done':'')+(day.type!=='lift'?' rest-pill':'');
+    b.textContent=(p===100&&i!==idx?'✓ ':'')+day.label;
+    b.onclick=()=>{idx=i;renderDay();render();};
+    strip.appendChild(b);
+  });
+
+  renderDay();
+}
+
+function renderDay(){
+  const day=DAYS[idx];
+  const s=ST[day.id]||{};
+  const p=dayPct(day);
+  let h='';
+
+  h+=`<div class="day-hdr">
+    <div><div class="day-hdr-date">${day.date}</div><div class="day-hdr-title">${day.title}</div></div>
+    ${day.badge?`<span class="day-badge db-${day.badge}">${day.badge.toUpperCase()}</span>`:''}
+    ${day.type==='rest'?'<span class="day-badge db-rest">REST</span>':''}
+    ${day.type==='taper'?'<span class="day-badge db-taper">TAPER</span>':''}
+  </div>`;
+
+  h+=`<div class="day-progress">
+    <div class="master-bar-label" style="margin-bottom:5px;">
+      <span style="font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;">Day Progress</span>
+      <span class="day-pct">${p}%</span>
+    </div>
+    <div class="bar-track" style="height:4px;"><div class="bar-fill${p===100?' green':''}" style="width:${p}%"></div></div>
+  </div>`;
+
+  if(day.type==='rest'||day.type==='taper'){
+    h+=`<div class="rest-day-card">
+      <h2>${day.type==='taper'?'🎪':'🚶'} ${day.title}</h2>
+      <p>${day.type==='taper'?'Trust the taper. Muscles are filling out right now.':'Active recovery. Let the training absorb.'}</p>
+      <div class="rest-check-wrap">`;
+    (day.restItems||[]).forEach((item,i)=>{
+      const chk=s['r'+i];
+      h+=`<div class="rest-check-item${chk?' checked':''}" onclick="toggleRest('${day.id}',${i})"><div class="rc-box"></div><span>${item}</span></div>`;
+    });
+    h+=`</div></div>`;
+  } else {
+    (day.sections||[]).forEach(sec=>{
+      h+=`<div class="section-hdr">${sec.name}</div>`;
+      sec.exercises.forEach(ex=>{
+        const done=exDone(day.id,ex);
+        const restSecs=REST_SECS[ex.restType]||0;
+        h+=`<div class="ex-item"><div class="ex-top">
+          <div class="ex-check${done?' auto-checked':''}"></div>
+          <div class="ex-info">
+            <div class="ex-name${done?' done-txt':''}">${ex.name}</div>
+            ${ex.note?`<div class="ex-note">${ex.note}</div>`:''}
+            ${ex.sets.length?`<div class="ex-sets-wrap">${ex.sets.map((set,si)=>{
+              const sd=s[ex.id+'_'+si];
+              return `<div class="set-chip${sd?' set-done':''}" onclick="tapSet('${day.id}','${ex.id}',${si},${restSecs},'${ex.restType}','${ex.name.replace(/'/g,"\\'")}')">
+                <span class="sc-label">${set.l}</span>
+                <span class="sc-reps">${set.r}</span>
+                <span class="sc-weight">${set.w}</span>
+                ${sd?'<span class="sc-tick">✓</span>':''}
+              </div>`;
+            }).join('')}</div>`:''}
+          </div>
+          ${restSecs?`<button class="ex-rest-btn" onclick="startTimer(${restSecs},'${ex.name.replace(/'/g,"\\'")}','${ex.restType}')">⏱ ${Math.floor(restSecs/60)}:${String(restSecs%60).padStart(2,'0')}</button>`:''}
+        </div></div>`;
+      });
+    });
+  }
+
+  h+=`<div class="complete-banner${p===100?' show':''}" id="completeBanner">
+    <h3>✓ Day Complete</h3>
+    <p>${day.type==='lift'?'Session logged. Rest, protein, recover.':'Recovery day locked in. One step closer to Apr 9. 🎪'}</p>
+  </div>`;
+
+  h+=`<div class="day-nav">
+    <button class="nav-btn" onclick="nav(-1)"${idx===0?' disabled':''}>← Prev</button>
+    <button class="nav-btn" onclick="nav(1)"${idx===DAYS.length-1?' disabled':''}>Next →</button>
+  </div>
+  <button class="reset-btn" onclick="resetDay()">Reset this day</button>`;
+
+  document.getElementById('mainContent').innerHTML=h;
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────
+function tapSet(dayId,exId,si,restSecs,restType,exName){
+  if(!ST[dayId]) ST[dayId]={};
+  const key=exId+'_'+si;
+  const wasOff=!ST[dayId][key];
+  ST[dayId][key]=!ST[dayId][key];
+  save(ST);
+
+  // Check if all sets now done after this tap
+  let day=DAYS.find(d=>d.id===dayId);
+  let ex=null;
+  if(day) for(const sec of day.sections||[]){ex=sec.exercises.find(e=>e.id===exId);if(ex)break;}
+  const allDone=ex&&ex.sets.every((_,i)=>ST[dayId][exId+'_'+i]);
+
+  // Auto-start timer when a set is completed and NOT the final set of the exercise
+  if(wasOff && restSecs>0 && !allDone){
+    setTimeout(()=>startTimer(restSecs,exName,restType),30);
+  }
+
+  render();
+}
+
+function toggleRest(dayId,i){
+  if(!ST[dayId]) ST[dayId]={};
+  ST[dayId]['r'+i]=!ST[dayId]['r'+i];
+  save(ST); render();
+}
+
+function nav(d){
+  const n=idx+d;
+  if(n>=0&&n<DAYS.length){idx=n;render();window.scrollTo({top:0,behavior:'smooth'});}
+}
+
+function resetDay(){
+  if(confirm('Reset all progress for '+DAYS[idx].title+'?')){delete ST[DAYS[idx].id];save(ST);render();}
+}
+
+// auto-select today
+(function(){
+  const map={'mon-mar30':'2026-03-30','tue-mar31':'2026-03-31','wed-apr2':'2026-04-02','thu-apr3':'2026-04-03','fri-apr4':'2026-04-04','sat-apr5':'2026-04-05','sun-apr6':'2026-04-06','mon-apr7':'2026-04-07','tue-apr8':'2026-04-08'};
+  const t=new Date().toDateString();
+  DAYS.forEach((d,i)=>{if(map[d.id]&&new Date(map[d.id]).toDateString()===t)idx=i;});
+})();
+
+render();
+</script>
+</body>
+</html>
